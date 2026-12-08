@@ -12,6 +12,12 @@ A real-time chat application built with **Next.js (App Router)**, **TypeScript**
 
 ## Environment Variables (`.env.local`)
 
+Copy the example template and fill in your Firebase project keys (from **Firebase Console → Project Settings → Your Apps → Web App**):
+
+```bash
+cp .env.example .env.local
+```
+
 ```env
 NEXT_PUBLIC_FIREBASE_API_KEY="your-api-key"
 NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="your-project.firebaseapp.com"
@@ -20,6 +26,8 @@ NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET="your-project.appspot.com"
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID="your-sender-id"
 NEXT_PUBLIC_FIREBASE_APP_ID="your-app-id"
 ```
+
+Make sure **Authentication (Email/Password)**, **Cloud Firestore**, and **Cloud Storage** are enabled in your Firebase project.
 
 ## Firestore Composite Index
 
