@@ -1,6 +1,6 @@
 # Next Firebase Chat
 
-A real-time chat application built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **Firebase** (Authentication, Cloud Firestore, and Cloud Storage) supporting text, image uploads, and emojis.
+A real-time chat application built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, and **Firebase 13** (Authentication, Cloud Firestore, and Cloud Storage) supporting text, image uploads, and emojis.
 
 ## Features
 

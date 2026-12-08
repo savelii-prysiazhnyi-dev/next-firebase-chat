@@ -1,6 +1,18 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-jakarta), "Inter", system-ui, sans-serif;
+  --color-backdrop: #9db7bf;
+  --color-shell: #f8f7f3;
+  --color-canvas: #f4f6f7;
+  --color-obsidian: #0d0f10;
+  --color-ink: #111315;
+  --color-muted: #7c848c;
+  --color-hairline: #e8ecef;
+  --shadow-shell: 0 24px 64px -16px rgba(15, 23, 42, 0.16), 0 4px 16px -4px rgba(15, 23, 42, 0.06);
+  --shadow-bubble: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-composer: 0 4px 20px -4px rgba(15, 23, 42, 0.07);
+}
 
 @layer base {
   body {

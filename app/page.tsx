@@ -12,13 +12,12 @@ import UsersSidebar from "./components/UsersSidebar";
 
 export default function HomePage() {
   const [user, setUser] = useState<ChatUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(isFirebaseConfigured);
   const [selectedChatroom, setSelectedChatroom] = useState<SelectedChatroom | null>(null);
   const router = useRouter();
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth || !firestore) {
-      setLoading(false);
       return;
     }
 
