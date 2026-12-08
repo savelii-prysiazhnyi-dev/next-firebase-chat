@@ -2,13 +2,58 @@
 
 import { ChangeEvent, FormEvent, useState } from "react";
 import dynamic from "next/dynamic";
-import { getDownloadURL, ref, uploadBytesResumable } from "firebase/storage";
 import { ImageIcon, Loader2, Paperclip, Send, Smile, Upload, X } from "lucide-react";
 import type { EmojiClickData } from "emoji-picker-react";
 import toast from "react-hot-toast";
-import { storage } from "@/lib/firebase";
 
 const EmojiPicker = dynamic(() => import("emoji-picker-react"), { ssr: false });
+
+const MAX_IMAGE_WIDTH = 900;
+const MAX_DATA_URL_BYTES = 750_000;
+
+function compressImageToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Failed to read image file"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image file"));
+      img.onload = () => {
+        const scale = img.width > MAX_IMAGE_WIDTH ? MAX_IMAGE_WIDTH / img.width : 1;
+        const width = Math.round(img.width * scale);
+        const height = Math.round(img.height * scale);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("Canvas context unavailable"));
+          return;
+        }
+
+        ctx.drawImage(img, 0, 0, width, height);
+
+        let quality = 0.78;
+        let dataUrl = canvas.toDataURL("image/jpeg", quality);
+        while (dataUrl.length > MAX_DATA_URL_BYTES && quality > 0.35) {
+          quality -= 0.1;
+          dataUrl = canvas.toDataURL("image/jpeg", quality);
+        }
+
+        if (dataUrl.length > MAX_DATA_URL_BYTES) {
+          reject(new Error("Image is too large even after compression. Try a smaller photo."));
+          return;
+        }
+
+        resolve(dataUrl);
+      };
+      img.src = reader.result as string;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 interface MessageInputProps {
   chatRoomId: string;
@@ -21,7 +66,6 @@ interface MessageInputProps {
 }
 
 export default function MessageInput({
-  chatRoomId,
   message,
   setMessage,
   image,
@@ -33,8 +77,7 @@ export default function MessageInput({
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
-  const [uploading, setUploading] = useState(false);
+  const [processing, setProcessing] = useState(false);
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -58,48 +101,26 @@ export default function MessageInput({
     setShowUploadModal(false);
     setSelectedFile(null);
     setPreviewUrl(null);
-    setUploadProgress(null);
-    setUploading(false);
+    setProcessing(false);
   };
 
-  const handleUpload = () => {
+  const handleAttach = async () => {
     if (!selectedFile) {
       toast.error("Choose an image first");
       return;
     }
-    if (!storage) {
-      toast.error("Firebase Storage is not configured");
-      return;
+
+    setProcessing(true);
+    try {
+      const compressedDataUrl = await compressImageToDataUrl(selectedFile);
+      setImage(compressedDataUrl);
+      toast.success("Image attached");
+      resetModal();
+    } catch (error: unknown) {
+      const errMsg = error instanceof Error ? error.message : "Failed to process image";
+      toast.error(errMsg);
+      setProcessing(false);
     }
-
-    setUploading(true);
-    const safeName = selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-    const storageRef = ref(storage, `images/${chatRoomId}/${Date.now()}_${safeName}`);
-    const uploadTask = uploadBytesResumable(storageRef, selectedFile);
-
-    uploadTask.on(
-      "state_changed",
-      (snapshot) => {
-        const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
-        setUploadProgress(pct);
-      },
-      (error) => {
-        toast.error(error.message || "Image upload failed");
-        setUploading(false);
-      },
-      async () => {
-        try {
-          const downloadUrl = await getDownloadURL(uploadTask.snapshot.ref);
-          setImage(downloadUrl);
-          toast.success("Image attached");
-          resetModal();
-        } catch (error: unknown) {
-          const errMsg = error instanceof Error ? error.message : "Could not retrieve image URL";
-          toast.error(errMsg);
-          setUploading(false);
-        }
-      }
-    );
   };
 
   const handleEmojiClick = (emojiData: EmojiClickData) => {
@@ -222,42 +243,27 @@ export default function MessageInput({
               </label>
             )}
 
-            {uploadProgress !== null && (
-              <div className="mb-4 space-y-1">
-                <div className="flex justify-between text-[11px] text-muted">
-                  <span>Uploading...</span>
-                  <span>{uploadProgress}%</span>
-                </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-canvas">
-                  <div
-                    className="h-full rounded-full bg-obsidian transition-all"
-                    style={{ width: `${uploadProgress}%` }}
-                  />
-                </div>
-              </div>
-            )}
-
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={resetModal}
-                disabled={uploading}
+                disabled={processing}
                 className="rounded-full border border-hairline px-4 py-2 text-xs font-medium text-ink hover:bg-canvas disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="button"
-                onClick={handleUpload}
-                disabled={!selectedFile || uploading}
+                onClick={() => void handleAttach()}
+                disabled={!selectedFile || processing}
                 className="flex items-center gap-1.5 rounded-full bg-obsidian px-4 py-2 text-xs font-medium text-white transition hover:bg-obsidian/90 disabled:opacity-40"
               >
-                {uploading ? (
+                {processing ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
                   <Upload className="h-3.5 w-3.5" />
                 )}
-                <span>Upload</span>
+                <span>Attach</span>
               </button>
             </div>
           </div>
