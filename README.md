@@ -2,6 +2,8 @@
 
 A real-time chat application built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, and **Firebase 13** (Authentication, Cloud Firestore, and Cloud Storage) supporting text, image uploads, and emojis.
 
+https://github.com/user-attachments/assets/4d20b6b9-8b5a-439a-ab64-4ec229318628
+
 ## Features
 
 - **Firebase Authentication:** Email/password registration and login with persistent `onAuthStateChanged` session handling and customizable profile avatars.
