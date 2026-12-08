@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   addDoc,
   collection,
@@ -12,11 +12,12 @@ import {
   updateDoc,
   where,
 } from "firebase/firestore";
-import { ArrowLeft, Loader2, Send } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import toast from "react-hot-toast";
 import { firestore } from "@/lib/firebase";
 import { ChatMessage, SelectedChatroom } from "@/types/chat";
 import MessageCard from "./MessageCard";
+import MessageInput from "./MessageInput";
 
 interface ChatRoomProps {
   selectedChatroom: SelectedChatroom;
@@ -26,6 +27,7 @@ interface ChatRoomProps {
 export default function ChatRoom({ selectedChatroom, onBack }: ChatRoomProps) {
   const { id: chatRoomId, myData: me, otherData: other } = selectedChatroom;
   const [message, setMessage] = useState("");
+  const [image, setImage] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [sending, setSending] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -62,10 +64,9 @@ export default function ChatRoom({ selectedChatroom, onBack }: ChatRoomProps) {
     return () => unsubscribe();
   }, [chatRoomId]);
 
-  const handleSend = async (e: FormEvent) => {
-    e.preventDefault();
+  const handleSend = async () => {
     const trimmed = message.trim();
-    if (!trimmed || !firestore) return;
+    if ((!trimmed && !image) || !firestore) return;
 
     setSending(true);
     try {
@@ -73,16 +74,17 @@ export default function ChatRoom({ selectedChatroom, onBack }: ChatRoomProps) {
         chatRoomId,
         sender: me.id,
         content: trimmed,
-        image: null,
+        image: image ?? null,
         time: serverTimestamp(),
       });
 
       await updateDoc(doc(firestore, "chatrooms", chatRoomId), {
-        lastMessage: trimmed,
+        lastMessage: trimmed || "Sent an image",
         timestamp: serverTimestamp(),
       });
 
       setMessage("");
+      setImage(null);
     } catch (error: unknown) {
       const errMsg = error instanceof Error ? error.message : "Failed to send message";
       toast.error(errMsg);
@@ -143,29 +145,15 @@ export default function ChatRoom({ selectedChatroom, onBack }: ChatRoomProps) {
         )}
       </div>
 
-      <form onSubmit={handleSend} className="bg-canvas px-4 pb-4 pt-2 sm:px-6">
-        <div className="flex items-center gap-2 rounded-full border border-hairline bg-white py-1.5 pl-5 pr-1.5 shadow-composer transition focus-within:border-obsidian/25">
-          <input
-            type="text"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder="Write a message..."
-            className="w-full bg-transparent py-2 text-sm text-ink placeholder:text-muted/75 focus:outline-none"
-          />
-          <button
-            type="submit"
-            disabled={sending || !message.trim()}
-            aria-label="Send message"
-            className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-obsidian text-white transition hover:bg-obsidian/85 active:scale-95 disabled:opacity-40"
-          >
-            {sending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Send className="h-4 w-4 -translate-x-[1px]" />
-            )}
-          </button>
-        </div>
-      </form>
+      <MessageInput
+        chatRoomId={chatRoomId}
+        message={message}
+        setMessage={setMessage}
+        image={image}
+        setImage={setImage}
+        sending={sending}
+        onSend={handleSend}
+      />
     </section>
   );
 }
