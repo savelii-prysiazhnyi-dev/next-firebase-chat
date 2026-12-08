@@ -50,7 +50,3 @@ pnpm dev
 1. Import this repository in Vercel.
 2. Add the six `NEXT_PUBLIC_FIREBASE_*` environment variables in Vercel Project Settings.
 3. Deploy — `vercel.json` configures `pnpm` and security headers automatically.
-
-## Documentation
-
-- [Firebase Production Guide (Auth, Firestore, Storage & Security Rules)](./docs/firebase-guide.md)
