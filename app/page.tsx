@@ -83,39 +83,32 @@ export default function HomePage() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-2.5 sm:p-5 lg:p-7">
-      <div className="app-shell flex h-[calc(100vh-1.25rem)] sm:h-[calc(100vh-2.5rem)] lg:h-[calc(100vh-3.5rem)] w-full max-w-6xl overflow-hidden rounded-[28px] border border-white/75 p-2 shadow-shell">
-        <div className="flex h-full w-full overflow-hidden rounded-[22px] border border-hairline bg-white">
-          <div className={`${selectedChatroom ? "hidden md:flex" : "flex"} w-full md:w-auto`}>
-            <UsersSidebar
-              userData={user}
-              selectedChatroomId={selectedChatroom?.id ?? null}
-              onSelectChatroom={setSelectedChatroom}
-            />
-          </div>
+    <main className="flex h-dvh w-screen overflow-hidden bg-white">
+      <div className={`${selectedChatroom ? "hidden md:flex" : "flex"} w-full md:w-auto`}>
+        <UsersSidebar
+          userData={user}
+          selectedChatroomId={selectedChatroom?.id ?? null}
+          onSelectChatroom={setSelectedChatroom}
+        />
+      </div>
 
-          <div className={`${selectedChatroom ? "flex" : "hidden md:flex"} flex-1 min-w-0`}>
-            {selectedChatroom ? (
-              <ChatRoom
-                selectedChatroom={selectedChatroom}
-                onBack={() => setSelectedChatroom(null)}
-              />
-            ) : (
-              <section className="flex flex-1 flex-col items-center justify-center bg-canvas px-6 text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-hairline bg-white text-obsidian shadow-bubble">
-                  <MessageSquareText className="h-6 w-6" />
-                </div>
-                <h2 className="mt-4 text-lg font-semibold tracking-tight text-ink">
-                  Welcome, {user.name}
-                </h2>
-                <p className="mt-1 max-w-xs text-sm text-muted">
-                  Choose a conversation or switch to People to start chatting with text, images, and
-                  emojis.
-                </p>
-              </section>
-            )}
-          </div>
-        </div>
+      <div className={`${selectedChatroom ? "flex" : "hidden md:flex"} flex-1 min-w-0`}>
+        {selectedChatroom ? (
+          <ChatRoom selectedChatroom={selectedChatroom} onBack={() => setSelectedChatroom(null)} />
+        ) : (
+          <section className="flex flex-1 flex-col items-center justify-center bg-canvas px-6 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-hairline bg-white text-obsidian shadow-bubble">
+              <MessageSquareText className="h-6 w-6" />
+            </div>
+            <h2 className="mt-4 text-lg font-semibold tracking-tight text-ink">
+              Welcome, {user.name}
+            </h2>
+            <p className="mt-1 max-w-xs text-sm text-muted">
+              Choose a conversation or switch to People to start chatting with text, images, and
+              emojis.
+            </p>
+          </section>
+        )}
       </div>
     </main>
   );
